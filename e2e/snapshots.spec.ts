@@ -236,6 +236,47 @@ test('the edit form renames and rejects a bad link', async ({ page }) => {
   await expect(page.locator('.profile-link')).toHaveText('linkedin.com/qr/abc')
 })
 
+test('a QR link entered as the username becomes the QR link', async ({ page }) => {
+  await page.goto('/')
+  await page.fill('.username-input', QR_LINK)
+  await page.click('.username-submit')
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-name-text')).toHaveText('Add your name')
+  await expect(page.locator('.profile-link')).toHaveText(
+    'linkedin.com/qr/AQCFV0MXf4FFQh1BA_N28bLMDhrL3y-5w8fJzJI0gIT-IXa7',
+  )
+
+  // The name can be filled in afterwards without losing the link.
+  await page.click('.profile-name')
+  await expect(page.locator('#profile-link-input')).toHaveValue(QR_LINK)
+  await page.fill('#profile-name-input', 'ekohilas')
+  await page.click('.profile-edit-save')
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-name-text')).toHaveText('@ekohilas')
+  await expect(page.locator('.profile-link')).toHaveText(/^linkedin\.com\/qr\//)
+})
+
+test('a QR link saved as the username is recovered', async ({ page }) => {
+  // How the hash looked when a QR link was entered before links were understood.
+  await page.goto(`/#${QR_LINK}`)
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-name-text')).toHaveText('Add your name')
+  await expect(page.locator('.profile-link')).toHaveText(
+    'linkedin.com/qr/AQCFV0MXf4FFQh1BA_N28bLMDhrL3y-5w8fJzJI0gIT-IXa7',
+  )
+})
+
+test('a QR link pasted into the name box moves to the link', async ({ page }) => {
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await page.click('.profile-name')
+  await page.fill('#profile-name-input', QR_LINK)
+  await page.click('.profile-edit-save')
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-name-text')).toHaveText('Add your name')
+  await expect(page.locator('.profile-link')).toHaveText(/^linkedin\.com\/qr\//)
+})
+
 test('camera loading state', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {

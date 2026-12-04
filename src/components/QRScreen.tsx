@@ -2,7 +2,15 @@ import { createSignal, createEffect, Show } from 'solid-js';
 import QRCode from 'qrcode';
 import { useHashParam } from '../hooks/useHashParam';
 import { extractUsername } from '../utils/username';
-import { formatProfile, normaliseLink, parseProfile, profileUrl, qrLink } from '../utils/profile';
+import {
+  formatProfile,
+  isCustomLink,
+  normaliseLink,
+  parseProfile,
+  profileFromInput,
+  profileUrl,
+  qrLink,
+} from '../utils/profile';
 import { NavBar, NavButton } from './NavBar';
 import { ImageIcon, PencilIcon } from './icons';
 import './QRScreen.css';
@@ -21,6 +29,7 @@ export function QRScreen(props: QRScreenProps) {
   const hash = useHashParam();
   const profile = () => parseProfile(hash());
   const username = () => profile().name;
+  const hasProfile = () => Boolean(profile().name || profile().link);
   const [qrDataUrl, setQrDataUrl] = createSignal('');
   const [error, setError] = createSignal('');
   const [usernameInput, setUsernameInput] = createSignal('');
@@ -39,23 +48,27 @@ export function QRScreen(props: QRScreenProps) {
 
   const handleEditSubmit = (event: Event) => {
     event.preventDefault();
-    const name = extractUsername(nameInput());
-    if (!name) return;
-    const link = normaliseLink(linkInput());
+    // A QR link pasted into the name box belongs in the link box.
+    const nameIsLink = isCustomLink(nameInput());
+    const name = nameIsLink ? '' : extractUsername(nameInput());
+    const link = normaliseLink(linkInput().trim() ? linkInput() : nameIsLink ? nameInput() : '');
     if (link === null) {
       setLinkError('That doesn\'t look like a link. Paste the full https:// address.');
       return;
     }
+    if (!name && !link) return;
     // The default profile link needs no override.
-    const custom = link === profileUrl(name) ? '' : link;
+    const custom = name && link === profileUrl(name) ? '' : link;
     window.location.hash = formatProfile({ name, link: custom });
     setEditing(false);
   };
 
-  const targetHash = () => `#${extractUsername(usernameInput())}`;
+  const targetHash = () => formatProfile(profileFromInput(usernameInput()));
 
   const handlePaste = (event: ClipboardEvent) => {
     const pasted = event.clipboardData?.getData('text') ?? '';
+    // A QR link is used as it is, so leave the paste alone.
+    if (isCustomLink(pasted)) return;
     const extracted = extractUsername(pasted);
     // Only take over the paste when there was a URL to unwrap.
     if (extracted === pasted.trim()) return;
@@ -66,12 +79,12 @@ export function QRScreen(props: QRScreenProps) {
   const handleSubmit = (event: Event) => {
     event.preventDefault();
     if (targetHash() === '#') return;
-    window.location.hash = formatProfile({ name: extractUsername(usernameInput()), link: '' });
+    window.location.hash = targetHash();
   };
 
   createEffect(async () => {
     const current = profile();
-    if (current.name) {
+    if (current.name || current.link) {
       try {
         const url = qrLink(current);
         const dataUrl = await QRCode.toDataURL(url, {
@@ -97,7 +110,7 @@ export function QRScreen(props: QRScreenProps) {
   return (
     <div class="qr-screen">
       <Show
-        when={username()}
+        when={hasProfile()}
         fallback={
           <div class="qr-instructions">
             <h1>LinkedInSnap</h1>
@@ -161,7 +174,12 @@ export function QRScreen(props: QRScreenProps) {
             aria-controls="profile-edit"
             title="Edit name and QR link"
           >
-            <span class="profile-name-text">@{username()}</span>
+            <Show
+              when={username()}
+              fallback={<span class="profile-name-text profile-name-text--empty">Add your name</span>}
+            >
+              <span class="profile-name-text">@{username()}</span>
+            </Show>
             <span class="profile-name-edit">
               <PencilIcon />
               <span class="visually-hidden">Edit name and QR link</span>
@@ -186,7 +204,7 @@ export function QRScreen(props: QRScreenProps) {
                 autocapitalize="none"
                 autocorrect="off"
                 spellcheck={false}
-                required
+                placeholder="username"
               />
               <label class="profile-edit-label" for="profile-link-input">
                 QR code link
@@ -229,7 +247,7 @@ export function QRScreen(props: QRScreenProps) {
                 <button
                   type="submit"
                   class="profile-edit-save"
-                  disabled={!extractUsername(nameInput())}
+                  disabled={!nameInput().trim() && !linkInput().trim()}
                 >
                   Save
                 </button>
