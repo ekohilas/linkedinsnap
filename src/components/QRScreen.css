@@ -208,6 +208,12 @@
   white-space: nowrap;
 }
 
+.profile-name-text--empty {
+  color: #0072b1;
+  font-size: 1.4rem;
+  font-style: italic;
+}
+
 .profile-name-edit {
   display: inline-flex;
   flex-shrink: 0;
