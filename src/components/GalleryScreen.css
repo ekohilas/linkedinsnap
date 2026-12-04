@@ -32,11 +32,17 @@
 .gallery-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+}
+
+/* A margin rather than a gap, so it closes up along with a deleted row. */
+.gallery-row {
+  margin-bottom: 1rem;
 }
 
 .gallery-item {
   margin: 0;
+  /* Covers the red delete backdrop behind the caption while swiping. */
+  background: #0b1d2a;
 }
 
 .gallery-photo {
@@ -74,4 +80,32 @@
 .gallery-empty-hint {
   font-size: 0.95rem !important;
   opacity: 0.6;
+}
+
+.gallery-undo {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  /* Just above the nav bar. */
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 0.75rem;
+  background: #24323d;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.gallery-undo-button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #70b5f9;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

@@ -12,7 +12,8 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 5. Tap the screen to capture a photo
 6. The photo is saved to the device and the gallery opens
 7. Tap a photo to open the share sheet and save it to your camera roll
-8. The buttons at the bottom switch between the QR code, the camera and the gallery
+8. Swipe a photo left or right to delete it (tap **Undo** to bring it back)
+9. The buttons at the bottom switch between the QR code, the camera and the gallery
 
 ## Features
 
@@ -21,6 +22,7 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 ✅ Progressive Web App - installable on mobile devices  
 ✅ Keeps a gallery of your selfies in the browser's IndexedDB storage  
 ✅ Saves photos to camera roll via Web Share API  
+✅ Swipe to delete photos, with undo  
 ✅ Built with SolidJS and TypeScript  
 ✅ Front-facing camera (selfie mode) by default  
 ✅ Responsive design for mobile and desktop  

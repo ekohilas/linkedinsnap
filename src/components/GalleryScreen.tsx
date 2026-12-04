@@ -1,6 +1,7 @@
-import { createResource, For, onCleanup, Show } from 'solid-js';
-import { loadPhotos } from '../utils/photos';
+import { createResource, createSignal, For, onCleanup, Show } from 'solid-js';
+import { deletePhoto, loadPhotos } from '../utils/photos';
 import { NavBar, NavButton } from './NavBar';
+import { SwipeToDelete } from './SwipeToDelete';
 import { CameraIcon, QRIcon } from './icons';
 import './GalleryScreen.css';
 
@@ -15,6 +16,9 @@ function formatTaken(takenAt: number) {
     timeStyle: 'short',
   });
 }
+
+/** How long the Undo button stays up after a delete. */
+const UNDO_MS = 5000;
 
 async function sharePhoto(blob: Blob, takenAt: number) {
   const timestamp = new Date(takenAt).toISOString().replace(/[:.]/g, '-');
@@ -61,6 +65,49 @@ export function GalleryScreen(props: GalleryScreenProps) {
   });
   onCleanup(() => urls.forEach((url) => URL.revokeObjectURL(url)));
 
+  // Deleted photos are hidden rather than dropped from the roll, so an undo
+  // puts them straight back in their place.
+  const [deleted, setDeleted] = createSignal<ReadonlySet<string>>(new Set());
+  const hide = (id: string, hidden: boolean) =>
+    setDeleted((prev) => {
+      const next = new Set(prev);
+      if (hidden) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const photos = () =>
+    (roll.latest?.photos ?? []).filter((photo) => !deleted().has(photo.id));
+
+  const [undo, setUndo] = createSignal<{ id: string; restore: () => Promise<void> }>();
+  let undoTimer: number | undefined;
+  onCleanup(() => clearTimeout(undoTimer));
+
+  async function remove(id: string) {
+    hide(id, true);
+    try {
+      const restore = await deletePhoto(id);
+      clearTimeout(undoTimer);
+      setUndo({ id, restore });
+      undoTimer = window.setTimeout(() => setUndo(undefined), UNDO_MS);
+    } catch (err) {
+      console.error('Photo delete error:', err);
+      hide(id, false);
+    }
+  }
+
+  async function undoDelete() {
+    const last = undo();
+    if (!last) return;
+    clearTimeout(undoTimer);
+    setUndo(undefined);
+    try {
+      await last.restore();
+      hide(last.id, false);
+    } catch (err) {
+      console.error('Photo restore error:', err);
+    }
+  }
+
   return (
     <div class="gallery-screen">
       <header class="gallery-header">
@@ -76,7 +123,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
       </Show>
 
       <Show
-        when={roll.state !== 'ready' || roll().photos.length > 0}
+        when={roll.state !== 'ready' || photos().length > 0}
         fallback={
           <div class="gallery-empty">
             <p>No selfies yet.</p>
@@ -85,21 +132,33 @@ export function GalleryScreen(props: GalleryScreenProps) {
         }
       >
         <div class="gallery-list">
-          <For each={roll.latest?.photos}>
+          <For each={photos()}>
             {(photo) => (
-              <figure class="gallery-item">
-                <img
-                  class="gallery-photo"
-                  src={photo.url}
-                  alt={`Selfie taken ${formatTaken(photo.takenAt)}`}
-                  onClick={() => sharePhoto(photo.blob, photo.takenAt)}
-                />
-                <figcaption class="gallery-caption">
-                  {formatTaken(photo.takenAt)}
-                </figcaption>
-              </figure>
+              <SwipeToDelete class="gallery-row" onDelete={() => remove(photo.id)}>
+                <figure class="gallery-item">
+                  <img
+                    class="gallery-photo"
+                    src={photo.url}
+                    alt={`Selfie taken ${formatTaken(photo.takenAt)}`}
+                    draggable={false}
+                    onClick={() => sharePhoto(photo.blob, photo.takenAt)}
+                  />
+                  <figcaption class="gallery-caption">
+                    {formatTaken(photo.takenAt)}
+                  </figcaption>
+                </figure>
+              </SwipeToDelete>
             )}
           </For>
+        </div>
+      </Show>
+
+      <Show when={undo()}>
+        <div class="gallery-undo" role="status">
+          <span>Selfie deleted</span>
+          <button type="button" class="gallery-undo-button" onClick={undoDelete}>
+            Undo
+          </button>
         </div>
       </Show>
 

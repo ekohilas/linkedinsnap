@@ -406,3 +406,97 @@ test('without IndexedDB the gallery keeps one photo and says why', async ({ page
   await expect(page.locator('.gallery-photo')).toHaveCount(1)
   await expect(page.locator('.gallery-warning')).toBeVisible()
 })
+
+// Drags across the middle of an element, pausing between moves so the gesture
+// reads as a steady drag rather than a flick.
+const drag = async (page: Page, selector: string, dx: number, dy = 0) => {
+  const box = await page.locator(selector).first().boundingBox()
+  if (!box) throw new Error(`${selector} is not visible`)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  const steps = 8
+  for (let step = 1; step <= steps; step++) {
+    await page.mouse.move(x + (dx * step) / steps, y + (dy * step) / steps)
+    await page.waitForTimeout(20)
+  }
+  await page.mouse.up()
+}
+
+const takeSelfies = async (page: Page, count: number) => {
+  await page.click('.qr-code-wrapper')
+  for (let shot = 1; shot <= count; shot++) {
+    await page.waitForSelector('.loading-overlay', { state: 'hidden' })
+    await page.click('.camera-preview')
+    await expect(page.locator('.gallery-photo')).toHaveCount(shot)
+    if (shot < count) await page.click('.nav-camera')
+  }
+}
+
+test('swiping a photo deletes it, and undo brings it back', async ({ page }) => {
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 2)
+  const [newest, oldest] = await storedPhotos(page)
+
+  // A short drag springs back without deleting or sharing.
+  await drag(page, '.gallery-photo', -60)
+  await expect(page.locator('.gallery-photo')).toHaveCount(2)
+  await expect(page.locator('.gallery-undo')).toHaveCount(0)
+
+  // A vertical drag is a scroll, not a swipe.
+  await drag(page, '.gallery-photo', 5, -150)
+  await expect(page.locator('.gallery-photo')).toHaveCount(2)
+
+  // Swiping left deletes the newest photo.
+  await drag(page, '.gallery-photo', -250)
+  await expect(page.locator('.gallery-photo')).toHaveCount(1)
+  expect((await storedPhotos(page)).map((p) => p.id)).toEqual([oldest.id])
+
+  // Undo puts it back in place.
+  await page.click('.gallery-undo-button')
+  await expect(page.locator('.gallery-photo')).toHaveCount(2)
+  await expect(page.locator('.gallery-undo')).toHaveCount(0)
+  expect((await storedPhotos(page)).map((p) => p.id)).toEqual([newest.id, oldest.id])
+
+  // Swiping right works too, and the delete sticks once the undo is gone.
+  await drag(page, '.gallery-photo', 250)
+  await expect(page.locator('.gallery-photo')).toHaveCount(1)
+  await expect(page.locator('.gallery-undo')).toHaveCount(0, { timeout: 7000 })
+  await page.reload()
+  await page.waitForSelector('.qr-code')
+  await page.click('.nav-gallery')
+  await expect(page.locator('.gallery-photo')).toHaveCount(1)
+  expect((await storedPhotos(page)).map((p) => p.id)).toEqual([oldest.id])
+
+  // Deleting the last photo shows the empty gallery.
+  await drag(page, '.gallery-photo', -250)
+  await expect(page.locator('.gallery-empty')).toBeVisible()
+  expect(await storedPhotos(page)).toHaveLength(0)
+})
+
+test('swiping deletes the photo kept without IndexedDB', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('Not available', 'InvalidStateError')
+    }
+  })
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 1)
+  const slot = () =>
+    page.evaluate(() => localStorage.getItem('linkedinsnap:fallback-photo'))
+  const saved = await slot()
+  expect(saved).not.toBeNull()
+
+  await drag(page, '.gallery-photo', -250)
+  await expect(page.locator('.gallery-empty')).toBeVisible()
+  expect(await slot()).toBeNull()
+
+  await page.click('.gallery-undo-button')
+  await expect(page.locator('.gallery-photo')).toHaveCount(1)
+  expect(await slot()).toBe(saved)
+})
