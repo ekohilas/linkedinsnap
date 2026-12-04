@@ -130,6 +130,59 @@ async function storePhoto(photo: Photo) {
   requestPersistence();
 }
 
+/** Removes a photo from IndexedDB, resolving to what was removed. */
+async function takeStoredPhoto(id: string): Promise<Photo | undefined> {
+  const db = await openDb();
+  const tx = db.transaction(STORE, 'readwrite');
+  const store = tx.objectStore(STORE);
+  const taken = new Promise<Photo | undefined>((resolve) => {
+    const get = store.get(id) as IDBRequest<Photo | undefined>;
+    // Delete inside the callback so the transaction is still active.
+    get.onsuccess = () => {
+      if (get.result) store.delete(id);
+      resolve(get.result);
+    };
+  });
+  await done(tx);
+  return taken;
+}
+
+/** Empties the localStorage slot if it holds this photo, resolving to what it held. */
+function takeFallbackPhoto(id: string): string | undefined {
+  try {
+    const stored = localStorage.getItem(FALLBACK_STORAGE_KEY);
+    if (!stored) return undefined;
+    const parsed: unknown = JSON.parse(stored);
+    if (!isFallbackPhoto(parsed) || parsed.id !== id) return undefined;
+    localStorage.removeItem(FALLBACK_STORAGE_KEY);
+    return stored;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Deletes a photo from wherever it is stored. Resolves to a function that puts
+ * it back, so the gallery can offer an undo. Rejects only when the photo might
+ * still be stored.
+ */
+export async function deletePhoto(id: string): Promise<() => Promise<void>> {
+  const fallback = takeFallbackPhoto(id);
+
+  let stored: Photo | undefined;
+  try {
+    stored = await takeStoredPhoto(id);
+  } catch (err) {
+    // Without IndexedDB, the localStorage slot is the only place it could be.
+    if (fallback === undefined) throw err;
+  }
+
+  return async () => {
+    if (fallback !== undefined) localStorage.setItem(FALLBACK_STORAGE_KEY, fallback);
+    if (stored) await storePhoto(stored);
+  };
+}
+
 /**
  * Saves a photo, never dropping older ones from IndexedDB to make room. If
  * IndexedDB can't take it, the photo replaces the single localStorage slot

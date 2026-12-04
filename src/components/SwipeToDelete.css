@@ -1,0 +1,47 @@
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  /* Horizontal drags are ours; vertical ones still scroll the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.swipe-row--collapsing {
+  transition: height 0.2s ease, margin 0.2s ease;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.swipe-action {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0 1.5rem;
+  background: #c62828;
+  color: white;
+  font-weight: 600;
+}
+
+.swipe-action--end {
+  justify-content: flex-end;
+}
+
+.swipe-content {
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.swipe-content--dragging {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-row--collapsing,
+  .swipe-content {
+    transition: none;
+  }
+}
