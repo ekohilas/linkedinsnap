@@ -219,7 +219,9 @@ export function QRScreen(props: QRScreenProps) {
                   setLinkInput(event.currentTarget.value);
                   setLinkError('');
                 }}
-                placeholder={profileUrl(extractUsername(nameInput()) || 'username')}
+                placeholder={profileUrl(
+                  (!isCustomLink(nameInput()) && extractUsername(nameInput())) || 'username',
+                )}
                 autocapitalize="none"
                 autocorrect="off"
                 spellcheck={false}
