@@ -6,11 +6,13 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 
 1. Navigate to `ekohilas.github.io/linkedinsnap#YOUR_LINKEDIN_USERNAME`
 2. A QR code appears showing your LinkedIn profile
-3. Tap the QR code to open the camera (selfie mode)
-4. Tap the screen to capture a photo
-5. The photo is saved to the device and the gallery opens
-6. Tap a photo to open the share sheet and save it to your camera roll
-7. The buttons at the bottom switch between the QR code, the camera and the gallery
+3. Tap your name above the QR code to change it, or to point the QR code at a
+   different link (see [Using LinkedIn's QR link](#using-linkedins-qr-link))
+4. Tap the QR code to open the camera (selfie mode)
+5. Tap the screen to capture a photo
+6. The photo is saved to the device and the gallery opens
+7. Tap a photo to open the share sheet and save it to your camera roll
+8. The buttons at the bottom switch between the QR code, the camera and the gallery
 
 ## Features
 
@@ -116,6 +118,26 @@ When they scan or visit the link:
 - They see your LinkedIn QR code
 - They can tap it to take a selfie with you
 - The selfie lands in the gallery, and tapping it saves the photo to their camera roll
+
+## Using LinkedIn's QR link
+
+LinkedIn's own QR codes now point at `linkedin.com/qr/…` links, and a plain
+`linkedin.com/in/username` link no longer opens the profile when scanned from
+inside the LinkedIn app. To use the new kind of link:
+
+1. In the LinkedIn app, open your QR code and share it to copy its link, e.g.
+   `https://www.linkedin.com/qr/AQCFV0MX…?trkCode=wallet`
+2. In LinkedInSnap, tap your name above the QR code
+3. Paste the link into **QR code link** and tap **Save**
+
+The link is kept in the URL hash alongside your name, so it is remembered and
+can be shared:
+
+```
+https://ekohilas.github.io/linkedinsnap#ekohilas&link=https%3A%2F%2Fwww.linkedin.com%2Fqr%2F…
+```
+
+Clear the link field to go back to your profile URL.
 
 ## Browser Compatibility
 

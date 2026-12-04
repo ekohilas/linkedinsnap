@@ -171,6 +171,71 @@ test('QR code view', async ({ page }) => {
   await expect(page).toHaveScreenshot('qr-code.png')
 })
 
+const QR_LINK =
+  'https://www.linkedin.com/qr/AQCFV0MXf4FFQh1BA_N28bLMDhrL3y-5w8fJzJI0gIT-IXa7?trkCode=wallet'
+
+test('tapping the name edits the QR link', async ({ page }) => {
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-link')).toHaveText('linkedin.com/in/ekohilas')
+
+  await page.click('.profile-name')
+  await expect(page.locator('.qr-code')).toBeHidden()
+  await expect(page.locator('#profile-name-input')).toHaveValue('ekohilas')
+  await expect(page.locator('#profile-link-input')).toHaveValue('')
+  await expect(page).toHaveScreenshot('qr-edit.png')
+
+  await page.fill('#profile-link-input', QR_LINK)
+  await page.click('.profile-edit-save')
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-link')).toHaveText(
+    'linkedin.com/qr/AQCFV0MXf4FFQh1BA_N28bLMDhrL3y-5w8fJzJI0gIT-IXa7',
+  )
+
+  // The link travels in the hash, so it survives a reload and can be shared.
+  const hash = new URL(page.url()).hash
+  expect(hash.startsWith('#ekohilas&link=')).toBe(true)
+  await page.reload()
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-link')).toHaveText(/^linkedin\.com\/qr\//)
+
+  // Remembered when the app is reopened without a hash.
+  await page.goto('/')
+  await page.waitForSelector('.qr-code')
+  expect(new URL(page.url()).hash).toBe(hash)
+
+  // Clearing the link goes back to the profile URL.
+  await page.click('.profile-name')
+  await expect(page.locator('#profile-link-input')).toHaveValue(QR_LINK)
+  await page.fill('#profile-link-input', '')
+  await page.click('.profile-edit-save')
+  await page.waitForSelector('.qr-code')
+  expect(new URL(page.url()).hash).toBe('#ekohilas')
+})
+
+test('the edit form renames and rejects a bad link', async ({ page }) => {
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await page.click('.profile-name')
+
+  await page.fill('#profile-link-input', 'not a link')
+  await page.click('.profile-edit-save')
+  await expect(page.locator('.profile-edit-error')).toBeVisible()
+  expect(new URL(page.url()).hash).toBe('#ekohilas')
+
+  // Cancel leaves everything as it was.
+  await page.click('.profile-edit-cancel')
+  await expect(page.locator('.qr-code')).toBeVisible()
+
+  await page.click('.profile-name')
+  await page.fill('#profile-name-input', 'https://www.linkedin.com/in/someone-else/')
+  await page.fill('#profile-link-input', 'linkedin.com/qr/abc')
+  await page.click('.profile-edit-save')
+  await page.waitForSelector('.qr-code')
+  await expect(page.locator('.profile-name-text')).toHaveText('@someone-else')
+  await expect(page.locator('.profile-link')).toHaveText('linkedin.com/qr/abc')
+})
+
 test('camera loading state', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
