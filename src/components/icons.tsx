@@ -43,6 +43,15 @@ export function ImageIcon() {
   );
 }
 
+export function SaveIcon() {
+  return (
+    <svg {...base}>
+      <path d="M12 4v11M7 10l5 5 5-5" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}
+
 export function TrashIcon() {
   return (
     <svg {...base}>
