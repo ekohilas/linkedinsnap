@@ -608,3 +608,49 @@ test('swiping deletes the photo kept without IndexedDB', async ({ page }) => {
   await expect(page.locator('.gallery-photo')).toHaveCount(1)
   expect(await slot()).toBe(saved)
 })
+
+test('save all shares every photo at once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shares: string[][] = []
+    Object.assign(window, { shares })
+    navigator.canShare = () => true
+    navigator.share = async (data?: ShareData) => {
+      shares.push((data?.files ?? []).map((file) => file.name))
+    }
+  })
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 1)
+  // One photo is saved by tapping it, so there is no button yet.
+  await expect(page.locator('.gallery-save-all')).toHaveCount(0)
+
+  await page.click('.nav-camera')
+  await page.waitForSelector('.loading-overlay', { state: 'hidden' })
+  await page.click('.camera-preview')
+  await page.click('.gallery-save-all')
+
+  const shares = () =>
+    page.evaluate(() => (window as unknown as { shares: string[][] }).shares)
+  await expect.poll(shares).toHaveLength(1)
+  const [files] = await shares()
+  expect(files).toHaveLength(2)
+  files.forEach((name) => expect(name).toMatch(/^linkedin-selfie-.*\.jpg$/))
+  expect(new Set(files).size).toBe(2)
+})
+
+test('save all downloads each photo where files cannot be shared', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => false
+  })
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 2)
+
+  const downloads: string[] = []
+  page.on('download', (download) => downloads.push(download.suggestedFilename()))
+  await page.click('.gallery-save-all')
+  await expect.poll(() => downloads).toHaveLength(2)
+  downloads.forEach((name) => expect(name).toMatch(/^linkedin-selfie-.*\.jpg$/))
+})

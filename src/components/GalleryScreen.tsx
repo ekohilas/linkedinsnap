@@ -2,7 +2,7 @@ import { createResource, createSignal, For, onCleanup, Show } from 'solid-js';
 import { deletePhoto, loadPhotos } from '../utils/photos';
 import { NavBar, NavButton } from './NavBar';
 import { SwipeActions } from './SwipeActions';
-import { CameraIcon, QRIcon } from './icons';
+import { CameraIcon, QRIcon, SaveIcon } from './icons';
 import './GalleryScreen.css';
 
 interface GalleryScreenProps {
@@ -20,35 +20,55 @@ function formatTaken(takenAt: number) {
 /** How long the Undo button stays up after a delete. */
 const UNDO_MS = 5000;
 
-async function sharePhoto(blob: Blob, takenAt: number) {
+function photoFile(blob: Blob, takenAt: number) {
   const timestamp = new Date(takenAt).toISOString().replace(/[:.]/g, '-');
-  const name = `linkedin-selfie-${timestamp}.jpg`;
+  return new File([blob], `linkedin-selfie-${timestamp}.jpg`, { type: 'image/jpeg' });
+}
+
+function download(file: File) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  // Revoked later so a download started by the click still has the file.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Gap between fallback downloads, so the browser doesn't drop any. */
+const DOWNLOAD_GAP_MS = 200;
+
+/**
+ * Opens the share sheet with every photo at once, where "Save Images" puts
+ * them all in the camera roll. Where files can't be shared (desktop browsers),
+ * downloads each instead.
+ */
+async function sharePhotos(photos: { blob: Blob; takenAt: number }[]) {
+  if (photos.length === 0) return;
+  const files = photos.map((photo) => photoFile(photo.blob, photo.takenAt));
 
   try {
-    const file = new File([blob], name, { type: 'image/jpeg' });
-
-    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    if (navigator.share && navigator.canShare?.({ files })) {
       await navigator.share({
-        files: [file],
-        title: 'LinkedIn Selfie',
-        text: 'My LinkedIn connection selfie',
+        files,
+        title: files.length === 1 ? 'LinkedIn Selfie' : 'LinkedIn Selfies',
+        text: 'My LinkedIn connection selfies',
       });
       return;
     }
 
-    // Fallback: download link (desktop browsers).
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    for (const [index, file] of files.entries()) {
+      if (index > 0) await new Promise((r) => setTimeout(r, DOWNLOAD_GAP_MS));
+      download(file);
+    }
   } catch (err) {
     console.error('Share error:', err);
   }
 }
+
+const sharePhoto = (blob: Blob, takenAt: number) => sharePhotos([{ blob, takenAt }]);
 
 export function GalleryScreen(props: GalleryScreenProps) {
   const urls: string[] = [];
@@ -112,6 +132,16 @@ export function GalleryScreen(props: GalleryScreenProps) {
     <div class="gallery-screen">
       <header class="gallery-header">
         <h2>Selfies</h2>
+        <Show when={photos().length > 1}>
+          <button
+            type="button"
+            class="gallery-save-all"
+            onClick={() => sharePhotos(photos())}
+          >
+            <SaveIcon />
+            Save all
+          </button>
+        </Show>
       </header>
 
       <Show when={roll.latest?.limited}>
