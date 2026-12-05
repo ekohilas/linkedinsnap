@@ -533,8 +533,8 @@ test('swiping a photo deletes it, and undo brings it back', async ({ page }) => 
   await expect(page.locator('.gallery-undo')).toHaveCount(0)
   expect((await storedPhotos(page)).map((p) => p.id)).toEqual([newest.id, oldest.id])
 
-  // Swiping right works too, and the delete sticks once the undo is gone.
-  await drag(page, '.gallery-photo', 250)
+  // The delete sticks once the undo is gone.
+  await drag(page, '.gallery-photo', -250)
   await expect(page.locator('.gallery-photo')).toHaveCount(1)
   await expect(page.locator('.gallery-undo')).toHaveCount(0, { timeout: 7000 })
   await page.reload()
@@ -547,6 +547,42 @@ test('swiping a photo deletes it, and undo brings it back', async ({ page }) => 
   await drag(page, '.gallery-photo', -250)
   await expect(page.locator('.gallery-empty')).toBeVisible()
   expect(await storedPhotos(page)).toHaveLength(0)
+})
+
+test('swiping a photo right opens the share sheet to save it', async ({ page }) => {
+  // Record what would go to the share sheet, where "Save Image" lives.
+  await page.addInitScript(() => {
+    const shared: string[] = []
+    Object.assign(window, { shared })
+    navigator.canShare = () => true
+    navigator.share = async (data?: ShareData) => {
+      shared.push(...(data?.files ?? []).map((file) => file.name))
+    }
+  })
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 2)
+  const sharedNames = () =>
+    page.evaluate(() => (window as unknown as { shared: string[] }).shared)
+
+  // A short drag springs back without saving.
+  await drag(page, '.gallery-photo', 60)
+  expect(await sharedNames()).toEqual([])
+
+  // A long one shares the newest photo and leaves it in the gallery.
+  await drag(page, '.gallery-photo', 250)
+  await expect.poll(sharedNames).toHaveLength(1)
+  expect((await sharedNames())[0]).toMatch(/^linkedin-selfie-.*\.jpg$/)
+  await expect(page.locator('.gallery-photo')).toHaveCount(2)
+  await expect(page.locator('.gallery-undo')).toHaveCount(0)
+  expect(await storedPhotos(page)).toHaveLength(2)
+
+  // The row springs back into place.
+  await expect(page.locator('.swipe-content').first()).not.toHaveAttribute(
+    'style',
+    /translateX/,
+  )
 })
 
 test('swiping deletes the photo kept without IndexedDB', async ({ page }) => {

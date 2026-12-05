@@ -1,7 +1,7 @@
 import { createResource, createSignal, For, onCleanup, Show } from 'solid-js';
 import { deletePhoto, loadPhotos } from '../utils/photos';
 import { NavBar, NavButton } from './NavBar';
-import { SwipeToDelete } from './SwipeToDelete';
+import { SwipeActions } from './SwipeActions';
 import { CameraIcon, QRIcon } from './icons';
 import './GalleryScreen.css';
 
@@ -134,7 +134,11 @@ export function GalleryScreen(props: GalleryScreenProps) {
         <div class="gallery-list">
           <For each={photos()}>
             {(photo) => (
-              <SwipeToDelete class="gallery-row" onDelete={() => remove(photo.id)}>
+              <SwipeActions
+                class="gallery-row"
+                onSave={() => sharePhoto(photo.blob, photo.takenAt)}
+                onDelete={() => remove(photo.id)}
+              >
                 <figure class="gallery-item">
                   <img
                     class="gallery-photo"
@@ -147,7 +151,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
                     {formatTaken(photo.takenAt)}
                   </figcaption>
                 </figure>
-              </SwipeToDelete>
+              </SwipeActions>
             )}
           </For>
         </div>

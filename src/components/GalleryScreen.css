@@ -41,7 +41,7 @@
 
 .gallery-item {
   margin: 0;
-  /* Covers the red delete backdrop behind the caption while swiping. */
+  /* Covers the save and delete backdrops behind the caption while swiping. */
   background: #0b1d2a;
 }
 

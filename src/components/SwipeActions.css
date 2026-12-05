@@ -21,13 +21,20 @@
   justify-content: flex-start;
   gap: 0.5rem;
   padding: 0 1.5rem;
-  background: #c62828;
   color: white;
   font-weight: 600;
 }
 
-.swipe-action--end {
+/* Revealed on the left as the row moves right. */
+.swipe-action--save {
+  justify-content: flex-start;
+  background: #0a66c2;
+}
+
+/* Revealed on the right as the row moves left. */
+.swipe-action--delete {
   justify-content: flex-end;
+  background: #c62828;
 }
 
 .swipe-content {
