@@ -608,3 +608,109 @@ test('swiping deletes the photo kept without IndexedDB', async ({ page }) => {
   await expect(page.locator('.gallery-photo')).toHaveCount(1)
   expect(await slot()).toBe(saved)
 })
+
+test('save all shares every photo at once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shares: string[][] = []
+    Object.assign(window, { shares })
+    navigator.canShare = () => true
+    navigator.share = async (data?: ShareData) => {
+      shares.push((data?.files ?? []).map((file) => file.name))
+    }
+  })
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 1)
+  // One photo is saved by tapping it, so there is no button yet.
+  await expect(page.locator('.gallery-save-all')).toHaveCount(0)
+
+  await page.click('.nav-camera')
+  await page.waitForSelector('.loading-overlay', { state: 'hidden' })
+  await page.click('.camera-preview')
+  await page.click('.gallery-save-all')
+
+  const shares = () =>
+    page.evaluate(() => (window as unknown as { shares: string[][] }).shares)
+  await expect.poll(shares).toHaveLength(1)
+  const [files] = await shares()
+  expect(files).toHaveLength(2)
+  files.forEach((name) => expect(name).toMatch(/^linkedin-selfie-.*\.jpg$/))
+  expect(new Set(files).size).toBe(2)
+})
+
+test('save all downloads each photo where files cannot be shared', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => false
+  })
+  await fakeCamera(page)
+  await page.goto('/#ekohilas')
+  await page.waitForSelector('.qr-code')
+  await takeSelfies(page, 2)
+
+  const downloads: string[] = []
+  page.on('download', (download) => downloads.push(download.suggestedFilename()))
+  await page.click('.gallery-save-all')
+  await expect.poll(() => downloads).toHaveLength(2)
+  downloads.forEach((name) => expect(name).toMatch(/^linkedin-selfie-.*\.jpg$/))
+})
+
+test.describe('saved photos keep their capture time', () => {
+  test.use({ timezoneId: 'Australia/Sydney' })
+
+  test('in their EXIF and modified time', async ({ page }) => {
+    await page.addInitScript(() => {
+      const shared: { name: string; lastModified: number }[] = []
+      Object.assign(window, { shared })
+      navigator.canShare = () => true
+      navigator.share = async (data?: ShareData) => {
+        shared.push(
+          ...(data?.files ?? []).map(({ name, lastModified }) => ({ name, lastModified })),
+        )
+      }
+    })
+    await fakeCamera(page)
+    await page.goto('/#ekohilas')
+    await page.waitForSelector('.qr-code')
+    await takeSelfies(page, 2)
+    const times = [Date.UTC(2026, 0, 2, 3, 4, 5), Date.UTC(2025, 6, 8, 9, 10, 11)]
+    await setTakenAt(page, times)
+    await page.reload()
+    await page.waitForSelector('.qr-code')
+    await page.click('.nav-gallery')
+    await expect(page.locator('.gallery-photo')).toHaveCount(2)
+
+    await page.click('.gallery-save-all')
+    const shared = () =>
+      page.evaluate(
+        () => (window as unknown as { shared: { lastModified: number }[] }).shared,
+      )
+    await expect.poll(shared).toHaveLength(2)
+    expect((await shared()).map((file) => file.lastModified)).toEqual(times)
+
+    // Downloads carry the time in EXIF, in local time with its UTC offset.
+    await page.evaluate(() => {
+      navigator.canShare = () => false
+    })
+    const downloads: Buffer[] = []
+    page.on('download', async (download) => {
+      const path = await download.path()
+      downloads.push(await import('node:fs').then((fs) => fs.readFileSync(path)))
+    })
+    await page.click('.gallery-save-all')
+    await expect.poll(() => downloads.length).toBe(2)
+
+    const exif = (jpeg: Buffer) => {
+      // EXIF sits in the first APP1 segment, straight after the JPEG's start.
+      expect(jpeg.subarray(0, 4)).toEqual(Buffer.from([0xff, 0xd8, 0xff, 0xe1]))
+      expect(jpeg.subarray(6, 10).toString('latin1')).toBe('Exif')
+      return jpeg.subarray(0, 4 + jpeg.readUInt16BE(4)).toString('latin1')
+    }
+    const [newest, oldest] = downloads.map(exif)
+    // Summer in Sydney is UTC+11, winter UTC+10.
+    expect(newest).toContain('2026:01:02 14:04:05\0')
+    expect(newest).toContain('+11:00\0')
+    expect(oldest).toContain('2025:07:08 19:10:11\0')
+    expect(oldest).toContain('+10:00\0')
+  })
+})
