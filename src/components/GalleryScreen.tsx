@@ -1,4 +1,5 @@
 import { createResource, createSignal, For, onCleanup, Show } from 'solid-js';
+import { stampTakenAt } from '../utils/exif';
 import { deletePhoto, loadPhotos } from '../utils/photos';
 import { NavBar, NavButton } from './NavBar';
 import { SwipeActions } from './SwipeActions';
@@ -20,9 +21,23 @@ function formatTaken(takenAt: number) {
 /** How long the Undo button stays up after a delete. */
 const UNDO_MS = 5000;
 
-function photoFile(blob: Blob, takenAt: number) {
+/**
+ * The file a photo is saved as, dated by its capture: in its EXIF, which photo
+ * apps sort by, and in its modified time. Built ahead of a tap, as the share
+ * sheet only opens straight from one.
+ */
+async function photoFile(blob: Blob, takenAt: number) {
   const timestamp = new Date(takenAt).toISOString().replace(/[:.]/g, '-');
-  return new File([blob], `linkedin-selfie-${timestamp}.jpg`, { type: 'image/jpeg' });
+  let stamped = blob;
+  try {
+    stamped = await stampTakenAt(blob, takenAt);
+  } catch (err) {
+    console.error('Photo date stamp error:', err);
+  }
+  return new File([stamped], `linkedin-selfie-${timestamp}.jpg`, {
+    type: 'image/jpeg',
+    lastModified: takenAt,
+  });
 }
 
 function download(file: File) {
@@ -45,9 +60,8 @@ const DOWNLOAD_GAP_MS = 200;
  * them all in the camera roll. Where files can't be shared (desktop browsers),
  * downloads each instead.
  */
-async function sharePhotos(photos: { blob: Blob; takenAt: number }[]) {
-  if (photos.length === 0) return;
-  const files = photos.map((photo) => photoFile(photo.blob, photo.takenAt));
+async function sharePhotos(files: File[]) {
+  if (files.length === 0) return;
 
   try {
     if (navigator.share && navigator.canShare?.({ files })) {
@@ -68,19 +82,19 @@ async function sharePhotos(photos: { blob: Blob; takenAt: number }[]) {
   }
 }
 
-const sharePhoto = (blob: Blob, takenAt: number) => sharePhotos([{ blob, takenAt }]);
-
 export function GalleryScreen(props: GalleryScreenProps) {
   const urls: string[] = [];
   const [roll] = createResource(async () => {
     const { photos, limited } = await loadPhotos();
     return {
       limited,
-      photos: photos.map((photo) => {
-        const url = URL.createObjectURL(photo.blob);
-        urls.push(url);
-        return { ...photo, url };
-      }),
+      photos: await Promise.all(
+        photos.map(async (photo) => {
+          const url = URL.createObjectURL(photo.blob);
+          urls.push(url);
+          return { ...photo, url, file: await photoFile(photo.blob, photo.takenAt) };
+        }),
+      ),
     };
   });
   onCleanup(() => urls.forEach((url) => URL.revokeObjectURL(url)));
@@ -156,7 +170,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
             {(photo) => (
               <SwipeActions
                 class="gallery-row"
-                onSave={() => sharePhoto(photo.blob, photo.takenAt)}
+                onSave={() => sharePhotos([photo.file])}
                 onDelete={() => remove(photo.id)}
               >
                 <figure class="gallery-item">
@@ -165,7 +179,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
                     src={photo.url}
                     alt={`Selfie taken ${formatTaken(photo.takenAt)}`}
                     draggable={false}
-                    onClick={() => sharePhoto(photo.blob, photo.takenAt)}
+                    onClick={() => sharePhotos([photo.file])}
                   />
                   <figcaption class="gallery-caption">
                     {formatTaken(photo.takenAt)}
@@ -197,7 +211,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
           <NavButton
             label="Save all selfies"
             class="gallery-save-all"
-            onClick={() => sharePhotos(photos())}
+            onClick={() => sharePhotos(photos().map((photo) => photo.file))}
           >
             <SaveIcon />
           </NavButton>

@@ -27,6 +27,7 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 ✅ Keeps a gallery of your selfies in the browser's IndexedDB storage  
 ✅ Saves photos to camera roll via Web Share API  
 ✅ Save all photos at once from the gallery  
+✅ Saved photos keep the time they were taken (in their EXIF), so Photos files them by capture date  
 ✅ Swipe right to save photos, swipe left to delete them (with undo)  
 ✅ Built with SolidJS and TypeScript  
 ✅ Front-facing camera (selfie mode) by default  
