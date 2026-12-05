@@ -14,7 +14,7 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 7. Tap a photo to open the share sheet and save it to your camera roll
 8. Swipe a photo right to save it: like tapping it, this opens the share
    sheet, where **Save Image** saves it to Photos
-9. Tap **Save all** at the top of the gallery to save every photo at once:
+9. Tap the save button in the bottom row of the gallery to save every photo at once:
    the share sheet offers **Save Images** for all of them together
 10. Swipe a photo left to delete it (tap **Undo** to bring it back)
 11. The buttons at the bottom switch between the QR code, the camera and the gallery

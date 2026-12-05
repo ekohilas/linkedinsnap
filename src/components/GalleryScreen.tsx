@@ -132,16 +132,6 @@ export function GalleryScreen(props: GalleryScreenProps) {
     <div class="gallery-screen">
       <header class="gallery-header">
         <h2>Selfies</h2>
-        <Show when={photos().length > 1}>
-          <button
-            type="button"
-            class="gallery-save-all"
-            onClick={() => sharePhotos(photos())}
-          >
-            <SaveIcon />
-            Save all
-          </button>
-        </Show>
       </header>
 
       <Show when={roll.latest?.limited}>
@@ -203,6 +193,15 @@ export function GalleryScreen(props: GalleryScreenProps) {
         <NavButton label="Take a selfie" class="nav-camera" onClick={props.onCamera}>
           <CameraIcon />
         </NavButton>
+        <Show when={photos().length > 1}>
+          <NavButton
+            label="Save all selfies"
+            class="gallery-save-all"
+            onClick={() => sharePhotos(photos())}
+          >
+            <SaveIcon />
+          </NavButton>
+        </Show>
       </NavBar>
     </div>
   );
