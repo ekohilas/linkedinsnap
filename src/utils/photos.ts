@@ -103,10 +103,7 @@ export interface Roll {
 }
 
 export async function loadPhotos(): Promise<Roll> {
-  const [stored, fallback] = await Promise.all([
-    loadStoredPhotos(),
-    loadFallbackPhoto(),
-  ]);
+  const [stored, fallback] = await Promise.all([loadStoredPhotos(), loadFallbackPhoto()]);
   const photos = fallback ? [...stored, fallback] : stored;
   return {
     photos: photos.sort((a, b) => b.takenAt - a.takenAt),

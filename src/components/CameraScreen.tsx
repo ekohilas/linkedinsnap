@@ -64,9 +64,9 @@ export function CameraScreen(props: CameraScreenProps) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user' },
-        audio: false
+        audio: false,
       });
-      
+
       streamRef = stream;
       if (videoRef) {
         videoRef.srcObject = stream;
@@ -82,14 +82,14 @@ export function CameraScreen(props: CameraScreenProps) {
   onCleanup(() => {
     cancelAnimationFrame(previewFrame);
     if (streamRef) {
-      streamRef.getTracks().forEach(track => track.stop());
+      streamRef.getTracks().forEach((track) => track.stop());
     }
   });
 
   const capturePhoto = async () => {
     // Nothing to draw until the first frame has landed.
     if (!videoRef || !canvasRef || isLoading() || isCapturing()) return;
-    
+
     setIsCapturing(true);
 
     try {
@@ -113,7 +113,7 @@ export function CameraScreen(props: CameraScreenProps) {
     } catch (err) {
       console.error('Capture error:', err);
       // Say so rather than pretend: older photos are never dropped for room.
-      setError('Couldn\'t save this selfie. Your device may be out of storage.');
+      setError("Couldn't save this selfie. Your device may be out of storage.");
       setIsCapturing(false);
       return;
     }
@@ -137,7 +137,7 @@ export function CameraScreen(props: CameraScreenProps) {
         </div>
       </Show>
 
-      <video 
+      <video
         ref={videoRef}
         class="camera-video"
         onLoadedData={() => setIsLoading(false)}
@@ -151,9 +151,7 @@ export function CameraScreen(props: CameraScreenProps) {
       <canvas ref={canvasRef} style="display: none;" />
 
       <div class="camera-overlay">
-        <div class="tap-instruction">
-          👆 Tap to capture
-        </div>
+        <div class="tap-instruction">👆 Tap to capture</div>
       </div>
 
       <Show when={isCapturing()}>

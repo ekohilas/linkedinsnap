@@ -8,7 +8,9 @@
 }
 
 .swipe-row--collapsing {
-  transition: height 0.2s ease, margin 0.2s ease;
+  transition:
+    height 0.2s ease,
+    margin 0.2s ease;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }

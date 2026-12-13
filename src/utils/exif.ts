@@ -40,8 +40,7 @@ const IFD_ENTRY_SIZE = 12;
 const ifdSize = (entries: Entry[]) => 2 + entries.length * IFD_ENTRY_SIZE + 4;
 
 /** Values over four bytes live outside the entry, after the IFDs. */
-const outOfLine = (entry: Entry) =>
-  entry.value instanceof Uint8Array && entry.value.length > 4;
+const outOfLine = (entry: Entry) => entry.value instanceof Uint8Array && entry.value.length > 4;
 
 /** Builds a big-endian TIFF structure holding IFD0 and its EXIF sub-IFD. */
 function tiff(ifd0: Entry[], exif: Entry[]): Uint8Array {
@@ -139,14 +138,12 @@ export async function stampTakenAt(blob: Blob, takenAt: number): Promise<Blob> {
     if (marker === 0xda) break;
     const end = at + 2 + ((bytes[at + 2] << 8) | bytes[at + 3]);
     const isExif =
-      marker === 0xe1 &&
-      String.fromCharCode(...bytes.subarray(at + 4, at + 8)) === 'Exif';
+      marker === 0xe1 && String.fromCharCode(...bytes.subarray(at + 4, at + 8)) === 'Exif';
     if (!isExif) kept.push(bytes.subarray(at, end));
     at = end;
   }
 
-  return new Blob(
-    [bytes.subarray(0, 2), exifSegment(takenAt), ...kept, bytes.subarray(at)],
-    { type: 'image/jpeg' },
-  );
+  return new Blob([bytes.subarray(0, 2), exifSegment(takenAt), ...kept, bytes.subarray(at)], {
+    type: 'image/jpeg',
+  });
 }
