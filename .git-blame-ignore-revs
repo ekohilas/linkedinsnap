@@ -1,0 +1,8 @@
+# Commits that only reformat code. `git blame` skips them when run with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# and GitHub's blame view skips them automatically.
+
+# style: format src/ with Oxfmt (#67)
+5ed803dcb6b193c15e90b9a4c14d834fda667f5c
+# style: format e2e/ with Oxfmt (#68)
+d6fdbd6b0d073b18d48b93fdc7b37cf420c4bcaa
