@@ -37,7 +37,7 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 
 - **Framework**: SolidJS
 - **Language**: TypeScript
-- **Build Tool**: Vite
+- **Toolchain**: [Vite+](https://viteplus.dev/) (Vite, Oxlint, Oxfmt)
 - **QR Code**: qrcode library
 - **PWA**: vite-plugin-pwa
 - **Camera**: getUserMedia API
@@ -48,7 +48,7 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 
 ### Prerequisites
 
-- Node.js 18+ and npm
+- Node.js 22.18+ (or 24.11+) and npm
 
 ### Install Dependencies
 
