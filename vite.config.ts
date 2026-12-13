@@ -2,9 +2,20 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 import solid from 'vite-plugin-solid';
 import { VitePWA } from 'vite-plugin-pwa';
-import { readFileSync } from 'node:fs';
 
-const { version } = JSON.parse(readFileSync('./package.json', 'utf-8')) as { version: string };
+// Identifies the build in the browser console. GitHub Actions builds are
+// YYYY-MM-DD-SHA-RUN; local builds have no commit or run, so they use the
+// time instead: YYYY-MM-DD-HHMMSS. Dates and times are UTC.
+const now = new Date().toISOString();
+const date = now.slice(0, 10);
+// PR previews pass the PR's own commit, since GITHUB_SHA is GitHub's
+// temporary merge commit on pull_request runs.
+const sha = process.env.COMMIT_SHA || process.env.GITHUB_SHA;
+const run = process.env.GITHUB_RUN_NUMBER;
+const buildId =
+  sha && run
+    ? `${date}-${sha.slice(0, 7)}-${run}`
+    : `${date}-${now.slice(11, 19).replaceAll(':', '')}`;
 
 // GitHub Pages serves the app from a subpath, but preview deploys (Surge) serve it
 // from the domain root, so allow the base to be overridden at build time.
@@ -18,7 +29,7 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   define: {
-    __APP_VERSION__: JSON.stringify(version),
+    __BUILD_ID__: JSON.stringify(buildId),
   },
   plugins: lazyPlugins(() => [
     // basicSsl(), // For local development with HTTPS, can be removed for production

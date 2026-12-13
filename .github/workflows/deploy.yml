@@ -52,38 +52,13 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Bump CalVer version
-        run: |
-          git pull --rebase
-          node -e "
-          const fs = require('fs');
-          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
-          const now = new Date();
-          const year = now.getFullYear();
-          const month = String(now.getMonth() + 1).padStart(2, '0');
-          const parts = pkg.version.split('.');
-          let build = 0;
-          if (parts.length === 3 && parts[0] === String(year) && parts[1] === month) {
-            build = parseInt(parts[2]) + 1;
-          }
-          const version = year + '.' + month + '.' + build;
-          pkg.version = version;
-          lock.version = version;
-          lock.packages[''].version = version;
-          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-          fs.writeFileSync('package-lock.json', JSON.stringify(lock, null, 2) + '\n');
-          console.log('New version:', version);
-          "
-
       - name: Update snapshots
         run: npm run test:update
 
-      - name: Commit version bump and updated snapshots
+      - name: Commit updated snapshots
         run: |
-          git add package.json package-lock.json
-          git add -A e2e/__snapshots__ 2>/dev/null || true
-          git diff --staged --quiet || (git commit -m "chore: bump version to $(node -p "require('./package.json').version")" && git push)
+          git add -A e2e/__snapshots__
+          git diff --staged --quiet || (git commit -m "chore: update snapshots" && git pull --rebase && git push)
 
       - name: Build
         run: npm run build
