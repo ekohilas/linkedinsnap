@@ -25,8 +25,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint and type check
-        run: npm run lint
+      - name: Lint, format and type check
+        run: npm run check
 
       - name: Cache Playwright browsers
         id: playwright-cache

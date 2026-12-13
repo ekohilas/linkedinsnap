@@ -1,18 +1,16 @@
 {
   "name": "linkedinsnap",
-  "private": true,
   "version": "2026.12.12",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vp dev",
     "build": "tsc -b && vp build",
     "preview": "vp preview",
-    "lint": "vp lint",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots"
-  },
-  "engines": {
-    "node": "^22.18.0 || >=24.11.0"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
@@ -31,5 +29,8 @@
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
   }
 }
