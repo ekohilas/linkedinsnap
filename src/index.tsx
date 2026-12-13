@@ -4,7 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import './index.css';
 import App from './App.tsx';
 
-console.info(`LinkedInSnap v${__APP_VERSION__}`);
+console.info(`LinkedInSnap build ${__BUILD_ID__}`);
 
 // Installed (Home Screen) apps are usually resumed from the background rather
 // than relaunched, so the browser rarely checks for a new service worker on its

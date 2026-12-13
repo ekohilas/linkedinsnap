@@ -43,6 +43,9 @@ jobs:
           # through exec() without a shell, so this cannot be an inline
           # assignment on the command itself.
           BASE_PATH: '/'
+          # On pull_request runs GITHUB_SHA is GitHub's temporary merge commit;
+          # show the PR's own commit in the build ID instead.
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
 
       - name: Show preview URL
         if: github.event.action != 'closed'
