@@ -1,8 +1,8 @@
-import { createSignal, Show, onMount, onCleanup } from 'solid-js'
-import { QRScreen } from './components/QRScreen'
-import { CameraScreen } from './components/CameraScreen'
-import { GalleryScreen } from './components/GalleryScreen'
-import './App.css'
+import { createSignal, Show, onMount, onCleanup } from 'solid-js';
+import { QRScreen } from './components/QRScreen';
+import { CameraScreen } from './components/CameraScreen';
+import { GalleryScreen } from './components/GalleryScreen';
+import './App.css';
 
 type View = 'qr' | 'camera' | 'gallery';
 
@@ -45,7 +45,7 @@ function App() {
         <GalleryScreen onQR={() => setView('qr')} onCamera={() => setView('camera')} />
       </Show>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

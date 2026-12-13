@@ -108,8 +108,7 @@ export function SwipeActions(props: SwipeActionsProps) {
     if (e.timeStamp - sample.t > 100) velocity = 0;
     const dx = offset();
     const far = Math.abs(dx) > row.offsetWidth * ACTION_FRACTION;
-    const flicked =
-      Math.abs(velocity) > FLICK_SPEED && Math.sign(velocity) === Math.sign(dx);
+    const flicked = Math.abs(velocity) > FLICK_SPEED && Math.sign(velocity) === Math.sign(dx);
     if (dx < 0 && (far || flicked)) return dismiss(-1);
     settle();
     // The share sheet needs a user gesture, so open it while this one lasts

@@ -75,7 +75,9 @@
   font-size: 1.2rem;
   line-height: 1;
   padding: 0.6rem 1rem;
-  transition: transform 0.2s, opacity 0.2s;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
 }
 
 .username-submit:hover:not(:disabled) {
@@ -182,7 +184,10 @@
   font-size: 1.8rem;
   font-weight: 700;
   line-height: 1.2;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
 }
 
 .profile-name:hover,
@@ -353,7 +358,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {

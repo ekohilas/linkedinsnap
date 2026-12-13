@@ -23,7 +23,9 @@
   background: rgba(255, 255, 255, 0.15);
   color: white;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  transition:
+    background 0.2s,
+    transform 0.2s;
 }
 
 .nav-button:hover {

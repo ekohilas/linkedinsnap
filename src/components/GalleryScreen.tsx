@@ -109,8 +109,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
       else next.delete(id);
       return next;
     });
-  const photos = () =>
-    (roll.latest?.photos ?? []).filter((photo) => !deleted().has(photo.id));
+  const photos = () => (roll.latest?.photos ?? []).filter((photo) => !deleted().has(photo.id));
 
   const [undo, setUndo] = createSignal<{ id: string; restore: () => Promise<void> }>();
   let undoTimer: number | undefined;
@@ -150,9 +149,8 @@ export function GalleryScreen(props: GalleryScreenProps) {
 
       <Show when={roll.latest?.limited}>
         <p class="gallery-warning" role="status">
-          Only one selfie can be stored here because this browser has limited
-          storage, so each new selfie replaces the last. Add LinkedInSnap to
-          your Home Screen to keep them all.
+          Only one selfie can be stored here because this browser has limited storage, so each new
+          selfie replaces the last. Add LinkedInSnap to your Home Screen to keep them all.
         </p>
       </Show>
 
@@ -181,9 +179,7 @@ export function GalleryScreen(props: GalleryScreenProps) {
                     draggable={false}
                     onClick={() => sharePhotos([photo.file])}
                   />
-                  <figcaption class="gallery-caption">
-                    {formatTaken(photo.takenAt)}
-                  </figcaption>
+                  <figcaption class="gallery-caption">{formatTaken(photo.takenAt)}</figcaption>
                 </figure>
               </SwipeActions>
             )}
