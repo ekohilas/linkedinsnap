@@ -59,6 +59,8 @@ export function SwipeActions(props: SwipeActionsProps) {
     after(SLIDE_MS, () => {
       // Pin the height so it has something to shrink from.
       setHeight(row.offsetHeight);
+      // Read layout so the pinned height applies before collapsing starts.
+      // oxlint-disable-next-line typescript/no-meaningless-void-operator
       void row.offsetHeight;
       setPhase('collapsing');
       after(COLLAPSE_MS, () => props.onDelete());
