@@ -19,11 +19,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
         with:
           node-version: '24'
-          cache: 'npm'
+          cache: true
+          # The preview action installs with a frozen lockfile in its build step.
+          run-install: false
 
       - name: Deploy preview
         uses: afc163/surge-preview@v1
@@ -35,8 +37,8 @@ jobs:
           failOnError: true
           teardown: 'true'
           build: |
-            npm ci
-            npm run build
+            vp install --frozen-lockfile
+            vp run build
         env:
           # Surge serves the preview from the domain root, not the /linkedinsnap/
           # subpath that GitHub Pages uses. The action runs each build command
