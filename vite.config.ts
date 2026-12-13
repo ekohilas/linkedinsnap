@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, lazyPlugins } from 'vite-plus'
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 import solid from 'vite-plugin-solid'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -14,7 +14,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
-  plugins: [
+  plugins: lazyPlugins(() => [
     // basicSsl(), // For local development with HTTPS, can be removed for production
     solid(),
     VitePWA({
@@ -62,6 +62,6 @@ export default defineConfig({
         ]
       }
     })
-  ],
+  ]),
   base,
 })
