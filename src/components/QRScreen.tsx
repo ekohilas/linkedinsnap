@@ -17,7 +17,10 @@ import './QRScreen.css';
 
 /** A link without its scheme or www, as people read it out. */
 function displayLink(link: string): string {
-  return link.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[?#].*$/, '');
+  return link
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/[?#].*$/, '');
 }
 
 interface QRScreenProps {
@@ -53,7 +56,7 @@ export function QRScreen(props: QRScreenProps) {
     const name = nameIsLink ? '' : extractUsername(nameInput());
     const link = normaliseLink(linkInput().trim() ? linkInput() : nameIsLink ? nameInput() : '');
     if (link === null) {
-      setLinkError('That doesn\'t look like a link. Paste the full https:// address.');
+      setLinkError("That doesn't look like a link. Paste the full https:// address.");
       return;
     }
     if (!name && !link) return;
@@ -92,8 +95,8 @@ export function QRScreen(props: QRScreenProps) {
           margin: 2,
           color: {
             dark: '#000000',
-            light: '#ffffff'
-          }
+            light: '#ffffff',
+          },
         });
         setQrDataUrl(dataUrl);
         setError('');
@@ -176,7 +179,9 @@ export function QRScreen(props: QRScreenProps) {
           >
             <Show
               when={username()}
-              fallback={<span class="profile-name-text profile-name-text--empty">Add your name</span>}
+              fallback={
+                <span class="profile-name-text profile-name-text--empty">Add your name</span>
+              }
             >
               <span class="profile-name-text">@{username()}</span>
             </Show>
@@ -232,9 +237,8 @@ export function QRScreen(props: QRScreenProps) {
                 when={linkError()}
                 fallback={
                   <p id="profile-link-hint" class="profile-edit-hint">
-                    In the LinkedIn app, open your QR code and share it to copy
-                    a link like linkedin.com/qr/…, then paste it here. Leave it
-                    empty to use your profile link.
+                    In the LinkedIn app, open your QR code and share it to copy a link like
+                    linkedin.com/qr/…, then paste it here. Leave it empty to use your profile link.
                   </p>
                 }
               >

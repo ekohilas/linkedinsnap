@@ -31,7 +31,7 @@ A Progressive Web App (PWA) that makes it easy to share your LinkedIn profile an
 ✅ Swipe right to save photos, swipe left to delete them (with undo)  
 ✅ Built with SolidJS and TypeScript  
 ✅ Front-facing camera (selfie mode) by default  
-✅ Responsive design for mobile and desktop  
+✅ Responsive design for mobile and desktop
 
 ## Tech Stack
 
@@ -98,6 +98,7 @@ This project is configured to automatically deploy to GitHub Pages via GitHub Ac
 4. Push to the `main` branch to trigger a deployment
 
 The workflow in `.github/workflows/deploy.yml` will automatically:
+
 - Install dependencies
 - Build the project
 - Deploy to GitHub Pages
@@ -130,6 +131,7 @@ https://ekohilas.github.io/linkedinsnap#ekohilas
 ```
 
 When they scan or visit the link:
+
 - They see your LinkedIn QR code
 - They can tap it to take a selfie with you
 - The selfie lands in the gallery, and tapping it saves the photo to their camera roll
@@ -164,6 +166,7 @@ Clear the link field to go back to your profile URL.
 ## Camera Permissions
 
 The app requires camera access. On first use:
+
 - **iOS**: You'll be prompted to allow camera access
 - **Android**: You'll be prompted to allow camera access
 - **Desktop**: Browser will ask for camera permission
@@ -179,6 +182,7 @@ dropped as newer ones come in (and sooner if storage runs out).
 ## Photo Saving
 
 Tapping a photo in the gallery uses the **Web Share API** which:
+
 - Opens the native share sheet on mobile devices
 - Allows users to select "Save Image" or "Add to Photos"
 - Requires one additional tap, but works reliably across iOS and Android
@@ -190,11 +194,13 @@ On desktop browsers without Web Share API support, photos are automatically down
 To install as an app on your device:
 
 **iOS (Safari):**
+
 1. Open the site in Safari
 2. Tap the Share button
 3. Tap "Add to Home Screen"
 
 **Android (Chrome):**
+
 1. Open the site in Chrome
 2. Tap the menu (⋮)
 3. Tap "Add to Home screen" or "Install app"
@@ -206,4 +212,3 @@ MIT
 ## Author
 
 Built as a proof of concept for quick LinkedIn networking and photo taking.
-
