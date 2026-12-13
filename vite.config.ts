@@ -11,6 +11,11 @@ const { version } = JSON.parse(readFileSync('./package.json', 'utf-8')) as { ver
 const base = process.env.BASE_PATH ?? '/linkedinsnap/'
 
 export default defineConfig({
+  lint: {
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
+    options: { typeAware: true, typeCheck: true },
+  },
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
