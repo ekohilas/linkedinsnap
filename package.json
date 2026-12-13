@@ -1,12 +1,14 @@
 {
   "name": "linkedinsnap",
-  "private": true,
   "version": "2026.12.6",
+  "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "tsc -b && vp build",
+    "preview": "vp preview",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots"
   },
@@ -21,7 +23,14 @@
     "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-basic-ssl": "^2.1.4",
     "typescript": "~5.9.3",
-    "vite": "^7.3.1",
-    "vite-plugin-solid": "^2.11.10"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plugin-solid": "^2.11.10",
+    "vite-plus": "1.10.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
   }
 }

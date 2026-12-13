@@ -12,7 +12,7 @@ const fakeCamera = async (page: Page) => {
       ctx.fillStyle = '#87CEEB'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-      const drawPerson = (x, shirtColor) => {
+      const drawPerson = (x: number, shirtColor: string) => {
         ctx.strokeStyle = '#000'
         ctx.lineWidth = 4
         // Head
